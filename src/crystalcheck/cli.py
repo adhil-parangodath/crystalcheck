@@ -1,10 +1,13 @@
-from pathlib import Path
 import json
+from pathlib import Path
+from typing import Annotated
+
 import typer
 from rich.console import Console
 from rich.table import Table
-from crystalcheck.adapters.vasp.parser import validate_poscar, parse_outcar
-from crystalcheck.adapters.qe.parser import validate_qe_input, parse_pw_output
+
+from crystalcheck.adapters.qe.parser import parse_pw_output, validate_qe_input
+from crystalcheck.adapters.vasp.parser import parse_outcar, validate_poscar
 
 app = typer.Typer(help="Validate and inspect VASP and Quantum ESPRESSO calculations.")
 console = Console()
@@ -12,9 +15,14 @@ console = Console()
 
 @app.command()
 def inspect(
-    directory: Path = typer.Argument(..., exists=True, file_okay=False,
-                                     help="Calculation directory."),
-    json_output: Path | None = typer.Option(None, "--json", help="Write JSON report."),
+    directory: Annotated[
+        Path,
+        typer.Argument(exists=True, file_okay=False, help="Calculation directory."),
+    ],
+    json_output: Annotated[
+        Path | None,
+        typer.Option("--json", help="Write JSON report."),
+    ] = None,
 ):
     """Detect a DFT engine and perform basic input/output checks."""
     result = None

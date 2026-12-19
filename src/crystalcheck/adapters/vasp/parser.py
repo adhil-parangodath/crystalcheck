@@ -1,5 +1,7 @@
-from pathlib import Path
+import math
 import re
+from pathlib import Path
+
 from crystalcheck.core.models import CalculationResult, ValidationIssue
 
 
@@ -36,13 +38,13 @@ def validate_poscar(path: Path) -> tuple[bool, list[ValidationIssue]]:
         if coord_idx >= len(lines):
             raise ValueError("Coordinate mode is missing.")
         mode = lines[coord_idx].strip().lower()
-        if not (mode.startswith("d") or mode.startswith("c") or mode.startswith("k")):
+        if not mode.startswith(("d", "c", "k")):
             raise ValueError("Coordinate mode must be Direct or Cartesian.")
         n_atoms = sum(counts)
         if len(lines) < coord_idx + 1 + n_atoms:
             raise ValueError(f"Expected {n_atoms} atomic coordinate lines.")
         for row in lattice:
-            if not all(math_isfinite(x) for x in row):
+            if not all(math.isfinite(x) for x in row):
                 raise ValueError("Lattice contains non-finite values.")
     except (ValueError, IndexError) as exc:
         issues.append(ValidationIssue(severity="error", code="POSCAR_INVALID", message=str(exc)))
@@ -53,18 +55,12 @@ def validate_poscar(path: Path) -> tuple[bool, list[ValidationIssue]]:
     return True, issues
 
 
-def math_isfinite(value: float) -> bool:
-    return value == value and abs(value) != float("inf")
-
-
 def parse_outcar(path: Path) -> CalculationResult:
     text = path.read_text(errors="replace")
     energies = re.findall(r"\s*free\s+energy\s+TOTEN\s*=\s*([-+0-9.Ee]+)", text)
     fermi = re.findall(r"E-fermi\s*:\s*([-+0-9.Ee]+)", text)
     converged = None
-    if "reached required accuracy" in text.lower():
-        converged = True
-    elif "aborting loop because EDIFF is reached" in text:
+    if "reached required accuracy" in text.lower() or "aborting loop because EDIFF is reached" in text:
         converged = True
     elif "ZBRENT: fatal error" in text or "VERY BAD NEWS" in text:
         converged = False
