@@ -1,5 +1,6 @@
 from pathlib import Path
-from crystalcheck.adapters.qe.parser import parse_pw_output, RY_TO_EV
+
+from crystalcheck.adapters.qe.parser import RY_TO_EV, parse_pw_output
 from crystalcheck.adapters.vasp.parser import parse_outcar, validate_poscar
 
 

@@ -1,5 +1,6 @@
-from pathlib import Path
 import re
+from pathlib import Path
+
 from crystalcheck.core.models import CalculationResult, ValidationIssue
 
 RY_TO_EV = 13.605693122994
@@ -24,11 +25,11 @@ def validate_qe_input(path: Path) -> tuple[bool, list[ValidationIssue]]:
 
 def parse_pw_output(path: Path) -> CalculationResult:
     text = path.read_text(errors="replace")
-    energies = re.findall(r"!\s+total energy\s*=\s*([-+0-9.Ee]+)\s+Ry", text, re.I)
-    fermi = re.findall(r"the Fermi energy is\s+([-+0-9.Ee]+)\s+ev", text, re.I)
+    energies = re.findall(r"!\s+total energy\s*=\s*([-+0-9.Ee]+)\s+Ry", text, re.IGNORECASE)
+    fermi = re.findall(r"the Fermi energy is\s+([-+0-9.Ee]+)\s+ev", text, re.IGNORECASE)
     if not fermi:
         fermi = re.findall(r"highest occupied level\s*\(ev\)\s*:\s*([-+0-9.Ee]+)",
-                           text, re.I)
+                           text, re.IGNORECASE)
     lower = text.lower()
     converged = True if "convergence has been achieved" in lower else None
     if "convergence not achieved" in lower or "error in routine" in lower:
