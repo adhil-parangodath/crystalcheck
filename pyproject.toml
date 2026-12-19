@@ -1,0 +1,37 @@
+[build-system]
+requires = ["hatchling>=1.24"]
+build-backend = "hatchling.build"
+
+[project]
+name = "crystalcheck"
+version = "0.1.0"
+description = "Open-source validation and analysis toolkit for VASP and Quantum ESPRESSO calculations."
+readme = "README.md"
+requires-python = ">=3.11"
+license = {file = "LICENSE"}
+authors = [{name = "CrystalCheck contributors"}]
+dependencies = [
+  "numpy>=1.26",
+  "pydantic>=2.7",
+  "typer>=0.12",
+  "rich>=13.7",
+]
+
+[project.optional-dependencies]
+science = ["pymatgen>=2024.5.1", "ase>=3.23", "spglib>=2.4", "scipy>=1.13", "matplotlib>=3.8"]
+viz = ["plotly>=5.22"]
+dev = ["pytest>=8.2", "pytest-cov>=5.0", "ruff>=0.5"]
+
+[project.scripts]
+crystalcheck = "crystalcheck.cli:app"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/crystalcheck"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra"
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
